@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block admin_dash %}
+
+<div class="dashboard-content"  style="max-height: 100vh; overflow-y: auto; padding: 1rem;">
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="row g-3">
+
+      <!-- Profile Picture and Document Upload -->
+      <div class="col-md-4">
+        <label class="form-label">Profile Picture</label>
+        <div class="d-flex align-items-center gap-2">
+          <input type="file" name="profile_picture" class="form-control">
+
+          {% if employee.profile_picture %}
+            <!-- Eye icon triggers modal -->
+            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#profilePictureModal" title="View current profile picture">
+              <i class="bi bi-eye-fill"></i>
+            </button>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Profile Picture Modal -->
+      <div class="modal fade" id="profilePictureModal" tabindex="-1" aria-labelledby="profilePictureModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="profilePictureModalLabel">Profile Picture</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+              {% if employee.profile_picture %}
+                {% with employee.profile_picture.url|lower as pic_url %}
+                  {% if pic_url|slice:"-4:" == ".jpg" or pic_url|slice:"-5:" == ".jpeg" or pic_url|slice:"-4:" == ".png" or pic_url|slice:"-5:" == ".webp" %}
+                    <img src="{{ pic_url }}" alt="Profile Picture" class="img-fluid rounded">
+                  {% else %}
+                    <div class="alert alert-warning" role="alert">
+                      Preview not available for this file type. <a href="{{ pic_url }}" target="_blank">Download it here</a>.
+                    </div>
+                  {% endif %}
+                {% endwith %}
+              {% else %}
+                <p>No profile picture available.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="col-md-4">
+        <label class="form-label">Employee Document</label>
+        <div class="d-flex align-items-center gap-2">
+          <input type="file" name="document" class="form-control">
+
+          {% if employee.document %}
+            <!-- Eye icon triggers modal -->
+            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#documentModal" title="View current document">
+              <i class="bi bi-eye-fill"></i>
+            </button>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Modal -->
+      <div class="modal fade" id="documentModal" tabindex="-1" aria-labelledby="documentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="documentModalLabel">Employee Document</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+              {% if employee.document %}
+                {% with employee.document.url|lower as doc_url %}
+                  {% if doc_url|slice:"-4:" == ".pdf" %}
+                    <iframe src="{{ doc_url }}" width="100%" height="600px" frameborder="0"></iframe>
+                  {% elif doc_url|slice:"-4:" == ".jpg" or doc_url|slice:"-4:" == "jpeg" or doc_url|slice:"-4:" == ".png" or doc_url|slice:"-5:" == ".webp" %}
+                    <img src="{{ doc_url }}" alt="Employee Document" class="img-fluid">
+                  {% else %}
+                    <div class="alert alert-warning" role="alert">
+                      Preview not available for this file type. <a href="{{ doc_url }}" target="_blank">Download it here</a>.
+                    </div>
+                  {% endif %}
+                {% endwith %}
+              {% else %}
+                <p>No document available.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+
+
+      <!-- Personal Info -->
+      <div class="col-md-4">
+        <label class="form-label">First Name</label>
+        <input type="text" name="first_name" class="form-control" value="{{ employee.first_name|default_if_none:'' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Last Name</label>
+        <input type="text" name="last_name" class="form-control" value="{{ employee.last_name|default_if_none:'' }}">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Father Name</label>
+        <input type="text" name="father_name" class="form-control" value="{{ employee.father_name|default_if_none:'' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Mother Name</label>
+        <input type="text" name="mother_name" class="form-control" value="{{ employee.mother_name|default_if_none:'' }}">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Date of Birth</label>
+        <input type="date" name="dob" class="form-control" value="{{ employee.dob|date:'Y-m-d' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" value="{{ employee.email|default_if_none:'' }}">
+      </div>
+
+      
+      <!-- Phone Numbers -->
+      <div class="col-md-4">
+        <label class="form-label">Phone</label>
+        <input type="text" name="phone" class="form-control" value="{{ employee.phone|default_if_none:'' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Father Phone</label>
+        <input type="text" name="father_phone" class="form-control" value="{{ employee.father_phone|default_if_none:'' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Mother Phone</label>
+        <input type="text" name="mother_phone" class="form-control" value="{{ employee.mother_phone|default_if_none:'' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Husband Phone</label>
+        <input type="text" name="husband_phone" class="form-control" value="{{ employee.husband_phone|default_if_none:'' }}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Wife Phone</label>
+        <input type="text" name="wife_phone" class="form-control" value="{{ employee.wife_phone|default_if_none:'' }}">
+      </div>
+
+      <!-- Other Info -->
+      <div class="col-md-4">
+        <label class="form-label">Gender</label>
+        <select name="gender" class="form-select">
+          <option value="Male" {% if employee.gender == "Male" %}selected{% endif %}>Male</option>
+          <option value="Female" {% if employee.gender == "Female" %}selected{% endif %}>Female</option>
+          <option value="Other" {% if employee.gender == "Other" %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Type</label>
+        <input type="text" name="type" class="form-control" value="{{ employee.type|default_if_none:'' }}">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Salary</label>
+        <input type="number" step="0.01" name="salary" class="form-control" value="{{ employee.salary|default_if_none:'' }}">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Position</label>
+        <input type="text" name="position" class="form-control" value="{{ employee.position|default_if_none:'' }}">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Role</label>
+        <input type="text" name="role" class="form-control" value="{{ employee.role|default_if_none:'' }}">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Username</label>
+        <input type="text" name="uname" class="form-control" value="{{ employee.uname|default_if_none:'' }}">
+      </div>
+
+      <div class="col-md-4">
+    <label class="form-label">Password</label>
+    <input type="text" name="password" class="form-control" value="{{ employee.password|default_if_none:'' }}">
+  </div>
+
+
+      <div class="col-md-4">
+        <label class="form-label">Joining Date</label>
+        <input type="date" name="joining_date" class="form-control" value="{{ employee.joining_date|date:'Y-m-d' }}">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Office Leave</label>
+        <input type="date" name="office_leave" class="form-control" value="{{ employee.office_leave|date:'Y-m-d' }}">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Total Leave</label>
+        <input type="number" name="total_leave" class="form-control" value="{{ employee.total_leave|default_if_none:'' }}">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="Active" {% if employee.status == "Active" %}selected{% endif %}>Active</option>
+          <option value="Inactive" {% if employee.status == "Inactive" %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Resign Reason</label>
+        <textarea name="resign_reason" class="form-control" rows="2">{{ employee.resign_reason|default_if_none:'' }}</textarea>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Address</label>
+        <textarea name="address" class="form-control" rows="2">{{ employee.address|default_if_none:'' }}</textarea>
+      </div>
+
+
+        
+
+      <div class="col-12 text-end">
+        <button type="submit" class="btn mt-2 text-white" style="background-color: #283038; width: 100px;">{% if is_edit %}Update{% else %}Add{% endif %}</button>
+      </div>
+
+    </div>
+  </form>
+</div>
+
+{% endblock admin_dash %}

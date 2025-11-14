@@ -1,0 +1,39 @@
+ body {
+      background-color: #f1f1f1;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .login-container {
+      background: #fff;
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 400px;
+    }
+    .login-container h2 {
+      color: #262D34;
+      font-weight: bold;
+    }
+    .login-container .form-label {
+      font-weight: 600;
+    }
+    .btn-submit {
+      background-color: #262D34;
+      border: 1px solid #262D34 !important;
+      color: white;
+      width: 100%;
+    }
+    .btn-submit:hover {
+      background-color: transparent;
+      color: #262D34;
+      font-weight: 600;
+    }
+    
+@media (max-width: 480px) {
+  .login-container{
+    width: 90%;
+  }
+}

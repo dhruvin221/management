@@ -1,0 +1,302 @@
+{% extends "header.html" %}
+{% block emp_dash %}
+
+<div class="dashboard-content">
+    <div class='d-flex justify-content-between align-items-center mb-4'>
+        <button class="btn cus-btn" data-bs-toggle="modal" data-bs-target="#leaveModal">
+            <i class="bi bi-plus-lg me-2"></i> Add Leave
+        </button>
+        <div>Leave Balance: {{ leave_balance }}</div>
+
+    </div>
+    <div class="d-flex justify-content-end">
+
+    <form method="POST" class="row row-cols-1 row-cols-sm-auto g-2 align-items-center justify-content-end w-100 my-3">
+    {% csrf_token %}
+    <div>
+        <select name="year" class="form-select" required>
+            <option value="">Select Year</option>
+            {% for y in years %}
+                <option value="{{ y.year }}" {% if y.year|stringformat:"s" == selected_year %}selected{% endif %}>{{ y.year }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <select name="month" class="form-select" required>
+            <option value="">Select Month</option>
+            {% for val, name in months %}
+                <option value="{{ val }}" {% if val == selected_month %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-outline-primary">Filter</button>
+</form>
+    </div>
+
+
+    <!-- Leave Modal -->
+    <div class="modal fade" id="leaveModal" tabindex="-1" aria-labelledby="leaveModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <form method="POST" enctype="multipart/form-data" action="{% url 'add_leave' %}">
+                    {% csrf_token %}
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="leaveModalLabel">Leave Request Form</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <!-- Date Range -->
+                            <div class="col-md-6">
+                                <label class="form-label">Date From</label>
+                                <input type="date" name="date_from" id="date_from" class="form-control" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Date To</label>
+                                <input type="date" name="date_to" id="date_to" class="form-control" required>
+                            </div>
+
+                            <!-- Leave Type -->
+                            <div class="col-md-12">
+                                <label class="form-label d-block">Leave Type</label>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="leave_type" id="casual" value="casual" required>
+                                    <label class="form-check-label" for="casual">Casual</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="leave_type" id="sick" value="sick">
+                                    <label class="form-check-label" for="sick">Sick</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="leave_type" id="emergency" value="emergency">
+                                    <label class="form-check-label" for="emergency">Emergency</label>
+                                </div>
+                            </div>
+
+                            <!-- Time Details -->
+                            <div class="col-md-6">
+                                <label class="form-label">Time From</label>
+                                <input type="time" name="time_from" id="time_from" class="form-control" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Time To</label>
+                                <input type="time" name="time_to" id="time_to" class="form-control" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Total Hours</label>
+                                <input type="text" name="total_hours" id="total_hours" class="form-control" placeholder="e.g. 4:30" readonly>
+                            </div>
+
+
+                            <!-- Reason -->
+                            <div class="col-md-12">
+                                <label class="form-label">Reason</label>
+                                <textarea name="reason" class="form-control" rows="3" placeholder="Describe your reason for leave" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Submit Leave</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive">
+        <table class="table table-hover align-middle text-center">
+            <thead class="border">
+                <tr class="cus_tab">
+                    <th>No</th>
+                    <th>Name</th>
+                    <th>Reson</th>
+                    <th>Date From</th>
+                    <th>Date To</th>
+                    <th>Time From</th>
+                    <th>Time To</th>
+                    <th>Total Hours</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="leaveTableBody">
+                {% for leave in leaves %}
+                <tr class="cus_val_hol">
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ leave.employee.uname }}</td>
+                    <td style="max-width: 50px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ leave.reason }}">
+                        {{ leave.reason }}
+                    </td>
+                    <td>{{ leave.date_from }}</td>
+                    <td>{{ leave.date_to }}</td>
+                    <td>{{ leave.time_from }}</td>
+                    <td>{{ leave.time_to }}</td>
+                    <td>{{ leave.total_hours }}</td>
+                    <td>
+                        {% if leave.status == 'Approved' %}
+                        <i class="bi bi-check-circle-fill app_leave" title="Approved"></i>
+                        {% elif leave.status == 'Rejected' %}
+                        <i class="bi bi-x-circle-fill rej_leave" title="Rejected"></i>
+                        {% else %}
+                        <!-- Pending Icon with Modal -->
+                        <i class="bi bi-trash3-fill del_leave" data-bs-toggle="modal" data-bs-target="#pendingActionModal{{ leave.id }}" title="Pending - Edit/Delete"></i>
+
+                        <div class="modal fade" id="pendingActionModal{{ leave.id }}" tabindex="-1" aria-labelledby="actionModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 rounded-4 shadow-sm">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="actionModalLabel">Confirm Delete Leave</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body text-center">
+                                        <p class="mb-4 fs-5">Are you sure you want to delete?</p>
+                                        <div class="d-flex justify-content-center gap-3 mb-3">
+                                            <a href="{% url 'delete_leave' leave.id %}" class="btn btn-outline-danger d-flex align-items-center gap-2 px-4">
+                                                <i class="bi bi-trash3 fs-5"></i> Delete
+                                            </a>
+                                            <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2 px-4" data-bs-dismiss="modal">
+                                                <i class="bi bi-x-circle fs-5"></i> Cancel
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9">No leave records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="text-end mt-3">
+            <button id="prevBtn" class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-caret-left-square-fill"></i></button>
+            <button id="nextBtn" class="btn btn-outline-secondary btn-sm"><i class="bi bi-caret-right-square-fill"></i></button>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+<script>
+    function calculateTotalHours() {
+        const dateFrom = document.getElementById('date_from').value;
+        const dateTo = document.getElementById('date_to').value;
+        const timeFrom = document.getElementById('time_from').value;
+        const timeTo = document.getElementById('time_to').value;
+        const totalHoursField = document.getElementById('total_hours');
+
+        if (!dateFrom || !dateTo) {
+            totalHoursField.value = '';
+            return;
+        }
+
+        const startDate = new Date(`${dateFrom}T${timeFrom || '09:00'}`);
+        const endDate = new Date(`${dateTo}T${timeTo || '18:00'}`);
+
+        // Validation
+        if (endDate <= startDate) {
+            totalHoursField.value = '0:00';
+            return;
+        }
+
+        let totalMinutes = 0;
+        const oneDayMs = 24 * 60 * 60 * 1000;
+
+        for (let d = new Date(startDate); d <= endDate; d = new Date(d.getTime() + oneDayMs)) {
+            const day = d.toISOString().split('T')[0];
+            const isFirstDay = day === dateFrom;
+            const isLastDay = day === dateTo;
+
+            let fromTime = '09:00';
+            let toTime = '18:00';
+
+            if (isFirstDay && timeFrom) fromTime = timeFrom;
+            if (isLastDay && timeTo) toTime = timeTo;
+
+            const from = new Date(`${day}T${fromTime}`);
+            const to = new Date(`${day}T${toTime}`);
+
+            if (to <= from) continue;
+
+            let diff = (to - from) / (1000 * 60); // in minutes
+
+            // Deduct lunch if overlap with 1PM–2PM
+            const lunchStart = new Date(`${day}T13:00`);
+            const lunchEnd = new Date(`${day}T14:00`);
+            if (from < lunchEnd && to > lunchStart) {
+                diff -= 60;
+            }
+
+            totalMinutes += diff;
+        }
+
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
+        totalHoursField.value = `${hours}:${minutes.toString().padStart(2, '0')}`;
+    }
+
+    ['date_from', 'date_to', 'time_from', 'time_to'].forEach(id => {
+        document.getElementById(id).addEventListener('change', calculateTotalHours);
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const rowsPerPage = 10;
+        const tableBody = document.getElementById("leaveTableBody");
+        const allRows = Array.from(tableBody.querySelectorAll("tr"));
+        const totalPages = Math.ceil(allRows.length / rowsPerPage);
+        let currentPage = 1;
+
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+
+        function displayRows(page) {
+            const start = (page - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+
+            allRows.forEach((row, index) => {
+                row.style.display = (index >= start && index < end) ? "" : "none";
+            });
+
+            prevBtn.disabled = (page === 1);
+            nextBtn.disabled = (page === totalPages);
+        }
+
+        prevBtn.addEventListener("click", function () {
+            if (currentPage > 1) {
+                currentPage--;
+                displayRows(currentPage);
+            }
+        });
+
+        nextBtn.addEventListener("click", function () {
+            if (currentPage < totalPages) {
+                currentPage++;
+                displayRows(currentPage);
+            }
+        });
+
+        // Show initial page
+        displayRows(currentPage);
+    });
+</script>
+
+
+
+
+{% endblock emp_dash %}

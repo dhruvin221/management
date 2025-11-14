@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block admin_dash %}
+
+<div class="dashboard-content">
+  <div class="d-flex justify-content-end">
+  <form method="POST" class="row row-cols-1 row-cols-sm-auto g-2 align-items-center justify-content-end w-100 my-3">
+    {% csrf_token %}
+
+    <div class="col">
+      <select name="employee_id" class="form-select form-select-sm w-100">
+        <option value="">Select Employee</option>
+        {% for emp in employees %}
+          <option value="{{ emp.id }}" {% if emp.id|stringformat:"s" == selected_employee_id|stringformat:"s" %}selected{% endif %}>
+            {{ emp.first_name }} {{ emp.last_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col">
+      <select name="year" class="form-select form-select-sm w-100">
+        <option value="">Select Year</option>
+        {% for y in years %}
+          <option value="{{ y }}" {% if y|stringformat:"s" == selected_year|stringformat:"s" %}selected{% endif %}>
+            {{ y }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col">
+      <select name="month" class="form-select form-select-sm w-100">
+        <option value="">Select Month</option>
+        {% for value, name in months %}
+          <option value="{{ value }}" {% if value|stringformat:"s" == selected_month|stringformat:"s" %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col">
+      <button type="submit" name="filter" class="btn btn-outline-primary btn-sm w-100">Filter</button>
+    </div>
+  </form>
+</div>
+
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle text-center">
+      <thead class="border">
+        <tr class="cus_tab">
+          <th>No</th>
+          <th>Employee</th>
+          <th>Project Name</th>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Project Link</th>
+          <th>Project Image</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for work in works %}
+        <tr class="cus_val_hol">
+          <td>{{ forloop.counter }}</td>
+          <td>{{ work.employee.first_name }} {{ work.employee.last_name }}</td>
+          <td>{{ work.project_name }}</td>
+          <td>{{ work.date }}</td>
+          <td class="desc-cell">{{ work.description }}</td>
+          <td>
+            {% if work.project_link %}
+              <a href="{{ work.project_link }}" target="_blank" class="text-decoration-none text-secondary"><i class="bi bi-eye-fill fs-5"></i></a>
+            {% else %}
+              N/A
+            {% endif %}
+          </td>
+          <td>
+        {% if work.project_image %}
+            <a 
+                    data-bs-toggle="modal"
+                    data-bs-target="#imageModal{{ work.id }}">
+            <i class="bi bi-eye-fill edit_work"></i>
+            </a>
+        {% endif %}
+
+
+        </td>
+
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7">No work entries found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% for work in works %}
+  {% if work.project_image %}
+  <!-- Image Modal -->
+  <div class="modal fade" id="imageModal{{ work.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Project Image</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img src="{{ work.project_image.url }}" alt="Project Image" class="img-fluid rounded">
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+{% endfor %}
+
+
+{% endblock admin_dash %}

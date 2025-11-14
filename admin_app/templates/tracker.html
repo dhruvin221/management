@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block admin_dash %}
+
+<div class="dashboard-content">
+<div class="d-flex justify-content-end">
+  <form method="POST" class="row row-cols-1 row-cols-sm-auto g-2 align-items-center justify-content-end w-100 my-3">
+    {% csrf_token %}
+
+    <div class="col">
+      <select name="employee_id" class="form-select form-select-sm w-100">
+        <option value="">Select Employee</option>
+        {% for emp in employees %}
+        <option value="{{ emp.id }}" {% if emp.id|stringformat:"s" == selected_employee_id|stringformat:"s" %}selected{% endif %}>
+          {{ emp.first_name }} {{ emp.last_name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col">
+      <select name="year" class="form-select form-select-sm w-100">
+        <option value="">Select Year</option>
+        {% for y in years %}
+        <option value="{{ y }}" {% if y|stringformat:"s" == selected_year|stringformat:"s" %}selected{% endif %}>
+          {{ y }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col">
+      <select name="month" class="form-select form-select-sm w-100">
+        <option value="">Select Month</option>
+        {% for value, name in months %}
+        <option value="{{ value }}" {% if value|stringformat:"s" == selected_month|stringformat:"s" %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col">
+      <button type="submit" name="filter" class="btn btn-outline-primary btn-sm w-100">Filter</button>
+    </div>
+  </form>
+</div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle text-center">
+      <thead class="border">
+        <tr class="cus_tab">
+          <th>No</th>
+          <th>Employee</th> <!-- New column -->
+          <th>Date</th>
+          <th>Start Time</th>
+          <th>End Time</th>
+          <th>Total Time</th>
+          <th>Work Time</th>
+          <th>Pause Time</th>
+        </tr>
+      </thead>
+      <tbody id="leaveTableBody">
+        {% for entry in tracker_data %}
+        <tr class="cus_val_hol">
+          <td>{{ forloop.counter }}</td>
+          <td>{{ entry.emp.first_name }} {{ entry.emp.last_name }}</td> <!-- Adjust field if needed -->
+          <td>{{ entry.date }}</td>
+          <td>{{ entry.start_tracker|default:"—" }}</td>
+          <td>{{ entry.end_tracker|default:"—" }}</td>
+          <td>{{ entry.total_time|default:"—" }}</td>
+          <td>{{ entry.work_time|default:"—" }}</td>
+          <td>{{ entry.pause_time|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8">No tracking history available.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="text-end mt-3">
+      <button id="prevBtn" class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-caret-left-square-fill"></i></button>
+      <button id="nextBtn" class="btn btn-outline-secondary btn-sm"><i class="bi bi-caret-right-square-fill"></i></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const rowsPerPage = 10;
+    const tableBody = document.getElementById("leaveTableBody");
+    const allRows = Array.from(tableBody.querySelectorAll("tr"));
+    const totalPages = Math.ceil(allRows.length / rowsPerPage);
+    let currentPage = 1;
+
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function displayRows(page) {
+      const start = (page - 1) * rowsPerPage;
+      const end = start + rowsPerPage;
+
+      allRows.forEach((row, index) => {
+        row.style.display = (index >= start && index < end) ? "" : "none";
+      });
+
+      prevBtn.disabled = (page === 1);
+      nextBtn.disabled = (page === totalPages);
+    }
+
+    prevBtn.addEventListener("click", function () {
+      if (currentPage > 1) {
+        currentPage--;
+        displayRows(currentPage);
+      }
+    });
+
+    nextBtn.addEventListener("click", function () {
+      if (currentPage < totalPages) {
+        currentPage++;
+        displayRows(currentPage);
+      }
+    });
+
+    displayRows(currentPage);
+  });
+</script>
+
+{% endblock admin_dash %}

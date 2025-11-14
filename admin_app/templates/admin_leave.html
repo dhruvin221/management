@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% block admin_dash %}
+
+<div class="dashboard-content">
+  
+<div class="d-flex justify-content-end">
+  <form method="POST" class="row row-cols-1 row-cols-sm-auto g-2 align-items-center justify-content-end w-100 my-3">
+    {% csrf_token %}
+
+    <div class="col">
+      <select name="employee_id" class="form-select form-select-sm w-100">
+        <option value="">Select Employee</option>
+        {% for emp in employees %}
+        <option value="{{ emp.id }}" {% if selected_employee_id == emp.id|stringformat:"s" %}selected{% endif %}>
+          {{ emp.first_name }} {{ emp.last_name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col">
+  <select name="year" class="form-select form-select-sm w-100">
+    <option value="">Select Year</option>
+    {% for y in years %}
+      <option value="{{ y }}" {% if selected_year|stringformat:"s" == y|stringformat:"s" %}selected{% endif %}>
+        {{ y }}
+      </option>
+    {% endfor %}
+  </select>
+</div>
+
+
+    <div class="col">
+      <select name="month" class="form-select form-select-sm w-100">
+        <option value="">Select Month</option>
+        {% for value, name in months %}
+        <option value="{{ value }}" {% if selected_month == value %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col">
+      <button type="submit" name="filter" class="btn btn-outline-primary btn-sm w-100">Filter</button>
+    </div>
+  </form>
+</div>
+
+
+
+  <div class="table-responsive ">
+    <table class="table table-hover align-middle text-center">
+      <thead class="border">
+        <tr class="cus_tab">
+          <th>No</th>
+          <th>Employee Name</th>
+          <th>Total Hours</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="leaveTableBody">
+        {% for leave in leaves %}
+        <tr class="cus_val_hol">
+          <td>{{ forloop.counter }}</td>
+          <td>{{ leave.employee.first_name }} {{ leave.employee.last_name }}</td>
+          <td>{{ leave.total_hours }}</td>
+          <td>{{ leave.status }}</td>
+          <td class="action-btn">
+            {% if leave.status == "Pending" %}
+              <a href="{% url 'update_leave_status' leave.id 'Approved' %}" ><i class="bi bi-check-circle app_leave"></i></a>
+              {% comment %} <a href="{% url 'update_leave_status' leave.id 'Rejected' %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle-fill"></i></a> {% endcomment %}
+            {% endif %}
+            <!-- Edit Button -->
+              <a href="" data-bs-toggle="modal" data-bs-target="#editLeaveModal{{ leave.id }}">
+                  <i class="bi bi-pencil-square edit_work"></i>
+              </a>
+
+
+              <!-- Modal -->
+              <div class="modal fade" id="editLeaveModal{{ leave.id }}" tabindex="-1" aria-labelledby="editLeaveModalLabel{{ leave.id }}" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header">
+                      <h5 class="modal-title">Edit Leave</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="post" action="{% url 'edit_emp_leave' leave.id %}">
+                      {% csrf_token %}
+                      <div class="modal-body">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label for="date_from_{{ leave.id }}">Date From</label>
+      <input type="date" name="date_from" id="date_from_{{ leave.id }}" class="form-control" value="{{ leave.date_from|date:'Y-m-d' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label for="date_to_{{ leave.id }}">Date To</label>
+      <input type="date" name="date_to" id="date_to_{{ leave.id }}" class="form-control" value="{{ leave.date_to|date:'Y-m-d' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label for="time_from_{{ leave.id }}">Time From</label>
+      <input type="time" name="time_from" id="time_from_{{ leave.id }}" class="form-control" value="{{ leave.time_from|time:'H:i' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label for="time_to_{{ leave.id }}">Time To</label>
+      <input type="time" name="time_to" id="time_to_{{ leave.id }}" class="form-control" value="{{ leave.time_to|time:'H:i' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label for="total_hours_{{ leave.id }}">Total Hours</label>
+      <input type="text" name="total_hours" id="total_hours_{{ leave.id }}" class="form-control" value="{{ leave.total_hours }}" readonly>
+    </div>
+
+    <div class="col-md-6">
+      <label for="reason_{{ leave.id }}">Reason</label>
+      <textarea name="reason" id="reason_{{ leave.id }}" class="form-control">{{ leave.reason }}</textarea>
+    </div>
+
+    <div class="col-md-6">
+      <label for="status_{{ leave.id }}">Status</label>
+      <select name="status" id="status_{{ leave.id }}" class="form-control">
+        <option value="Pending" {% if leave.status == "Pending" %}selected{% endif %}>Pending</option>
+        <option value="Approved" {% if leave.status == "Approved" %}selected{% endif %}>Approved</option>
+        <option value="Rejected" {% if leave.status == "Rejected" %}selected{% endif %}>Rejected</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+                      <div class="modal-footer justify-content-between">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+              <a type="button"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteLeaveModal{{ leave.id }}">
+                <i class="bi bi-trash3-fill del_leave"></i>
+              </a>
+            <!-- Modal -->
+            <div class="modal fade" id="deleteLeaveModal{{ leave.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ leave.id }}" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel{{ leave.id }}">Confirm Delete</h5>
+                    <button type="button" class="btn-close btn-close-black" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+
+                  <div class="modal-body text-center">
+                    <p class="mb-4 fs-5">Are you sure you want to delete?</p>
+                    <div class="d-flex justify-content-center gap-3 mb-3">
+                      <!-- POST Form to Delete -->
+                      <form action="{% url 'delete_emp_leave' leave.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger d-flex align-items-center gap-2 px-4">
+                          <i class="bi bi-trash3 fs-5"></i> Delete
+                        </button>
+                      </form>
+
+                      <!-- Cancel -->
+                      <button type="button" 
+                              class="btn btn-outline-secondary d-flex align-items-center gap-2 px-4" 
+                              data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle fs-5"></i> Cancel
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>  
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10">No leave requests found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="text-end mt-3">
+      <button id="prevBtn" class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-caret-left-square-fill"></i></button>
+      <button id="nextBtn" class="btn btn-outline-secondary btn-sm"><i class="bi bi-caret-right-square-fill"></i></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function calculateTotalHours(leaveId) {
+    const dateFrom = document.getElementById(`date_from_${leaveId}`).value;
+    const dateTo = document.getElementById(`date_to_${leaveId}`).value;
+    const timeFrom = document.getElementById(`time_from_${leaveId}`).value;
+    const timeTo = document.getElementById(`time_to_${leaveId}`).value;
+    const totalHoursField = document.getElementById(`total_hours_${leaveId}`);
+
+    if (!dateFrom || !dateTo) {
+      totalHoursField.value = '';
+      return;
+    }
+
+    const startDate = new Date(`${dateFrom}T${timeFrom || '09:00'}`);
+    const endDate = new Date(`${dateTo}T${timeTo || '18:00'}`);
+
+    if (endDate <= startDate) {
+      totalHoursField.value = '0:00';
+      return;
+    }
+
+    let totalMinutes = 0;
+    const oneDayMs = 24 * 60 * 60 * 1000;
+
+    for (let d = new Date(startDate); d <= endDate; d = new Date(d.getTime() + oneDayMs)) {
+      const day = d.toISOString().split('T')[0];
+      const isFirstDay = day === dateFrom;
+      const isLastDay = day === dateTo;
+
+      let fromTime = '09:00';
+      let toTime = '18:00';
+
+      if (isFirstDay && timeFrom) fromTime = timeFrom;
+      if (isLastDay && timeTo) toTime = timeTo;
+
+      const from = new Date(`${day}T${fromTime}`);
+      const to = new Date(`${day}T${toTime}`);
+
+      if (to <= from) continue;
+
+      let diff = (to - from) / (1000 * 60); // in minutes
+
+      const lunchStart = new Date(`${day}T13:00`);
+      const lunchEnd = new Date(`${day}T14:00`);
+      if (from < lunchEnd && to > lunchStart) {
+        diff -= 60;
+      }
+
+      totalMinutes += diff;
+    }
+
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    totalHoursField.value = `${hours}:${minutes.toString().padStart(2, '0')}`;
+  }
+
+  // Add listeners for each modal's fields after DOM is loaded
+  document.addEventListener("DOMContentLoaded", function () {
+    {% for leave in leaves %}
+      ['date_from', 'date_to', 'time_from', 'time_to'].forEach(field => {
+        const input = document.getElementById(`${field}_{{ leave.id }}`);
+        if (input) {
+          input.addEventListener('change', function () {
+            calculateTotalHours('{{ leave.id }}');
+          });
+        }
+      });
+    {% endfor %}
+  });
+</script>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const rowsPerPage = 10;
+    const tableBody = document.getElementById("leaveTableBody");
+    const allRows = Array.from(tableBody.querySelectorAll("tr"));
+    const totalPages = Math.ceil(allRows.length / rowsPerPage);
+    let currentPage = 1;
+
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function displayRows(page) {
+      const start = (page - 1) * rowsPerPage;
+      const end = start + rowsPerPage;
+
+      allRows.forEach((row, index) => {
+        row.style.display = (index >= start && index < end) ? "" : "none";
+      });
+
+      prevBtn.disabled = (page === 1);
+      nextBtn.disabled = (page === totalPages);
+    }
+
+    prevBtn.addEventListener("click", function () {
+      if (currentPage > 1) {
+        currentPage--;
+        displayRows(currentPage);
+      }
+    });
+
+    nextBtn.addEventListener("click", function () {
+      if (currentPage < totalPages) {
+        currentPage++;
+        displayRows(currentPage);
+      }
+    });
+
+    displayRows(currentPage);
+  });
+</script>
+
+
+{% endblock admin_dash %}

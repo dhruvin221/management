@@ -1,0 +1,215 @@
+{% extends "header.html" %}
+{% block emp_dash %}
+
+<div class="dashboard-content">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <button class="btn cus-btn" data-bs-toggle="modal" data-bs-target="#workModal">
+      <i class="bi bi-plus-lg me-2"></i> Add Work
+    </button>
+  </div>
+
+<div class="d-flex justify-content-end">
+
+<form method="POST" class="row row-cols-1 row-cols-sm-auto g-2 align-items-center justify-content-end w-100 my-3">
+    {% csrf_token %}
+    <div>
+        <select name="year" class="form-select" required>
+          <option value="">Select Year</option>
+          {% for y in years %}
+            <option value="{{ y.year }}" {% if selected_year == y.year|stringformat:"s" %}selected{% endif %}>
+              {{ y.year }}
+            </option>
+          {% endfor %}
+        </select>
+    </div>
+    <div>
+        <select name="month" class="form-select" required>
+            <option value="">Select Month</option>
+                {% for value, name in months %}
+          <option value="{{ value }}" {% if selected_month == value %}selected{% endif %}>
+            {{ name }}
+          </option>
+        {% endfor %}
+        </select>
+    </div>
+      <button type="submit" name="filter" class="btn btn-outline-primary">Filter</button>
+
+</form>
+    </div>
+
+
+
+  <!-- Add Work Modal -->
+  <div class="modal fade" id="workModal" tabindex="-1" aria-labelledby="workModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <form method="POST" enctype="multipart/form-data" action="{% url 'emp_work' %}">
+          {% csrf_token %}
+          <div class="modal-header">
+            <h5 class="modal-title" id="workModalLabel">Add Work Details</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Date</label>
+                <input type="date" name="date" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Project Name</label>
+                <input type="text" name="project_name" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Project Link</label>
+                <input type="url" name="project_link" class="form-control">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Project Image</label>
+                <input type="file" name="project_image" class="form-control">
+              </div>
+              
+              <div class="col-md-12">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control" rows="3" required></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" name="add" class="btn btn-primary">Add Work</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Work Table -->
+  <div class="table-responsive">
+    <table class="table table-hover align-middle text-center">
+      <thead class="border">
+        <tr class="cus_tab">
+          <th>No</th>
+          <th>Project Name</th>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="leaveTableBody">
+        {% for work in works %}
+        <tr class="cus_val">
+          <td>{{ forloop.counter }}</td>
+          <td>{{ work.project_name }}</td>
+          <td>{{ work.date }}</td>
+          <td class="desc-cell" title="{{ work.description }}">
+            {{ work.description }}
+          </td>
+
+          <td>
+            <button class="btn" data-bs-toggle="modal" data-bs-target="#editWorkModal{{ work.id }}">
+              <i class="bi bi-pencil-square edit_work"></i>
+            </button>
+          </td>
+        </tr>
+
+        <!-- Edit Work Modal -->
+        <div class="modal fade" id="editWorkModal{{ work.id }}" tabindex="-1" aria-labelledby="editWorkModalLabel{{ work.id }}" aria-hidden="true">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+              <form method="POST" enctype="multipart/form-data" action="{% url 'emp_work_edit' work.id %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                  <h5 class="modal-title">Edit Work</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Date</label>
+                      <input type="date" name="date" class="form-control" value="{{ work.date|date:'Y-m-d' }}" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Project Name</label>
+                      <input type="text" name="project_name" class="form-control" value="{{ work.project_name }}" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Project Link</label>
+                      <input type="url" name="project_link" class="form-control" value="{{ work.project_link }}">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Project Image</label>
+                      <input type="file" name="project_image" class="form-control mb-1">
+                      {% if work.project_image %}
+                        <small class="text-muted">
+                          Current: <a href="{{ work.project_image.url }}" target="_blank">{{ work.project_image.name|slice:"15:" }}</a>
+                        </small>
+                      {% else %}
+                        <small class="text-muted">No image uploaded</small>
+                      {% endif %}
+                    </div>
+
+                    <div class="col-md-12">
+                      <label class="form-label">Description</label>
+                      <textarea name="description" class="form-control" rows="3" required>{{ work.description }}</textarea>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="text-end mt-3">
+            <button id="prevBtn" class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-caret-left-square-fill"></i></button>
+            <button id="nextBtn" class="btn btn-outline-secondary btn-sm"><i class="bi bi-caret-right-square-fill"></i></button>
+        </div>
+  </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const rowsPerPage = 10;
+        const tableBody = document.getElementById("leaveTableBody");
+        const allRows = Array.from(tableBody.querySelectorAll("tr"));
+        const totalPages = Math.ceil(allRows.length / rowsPerPage);
+        let currentPage = 1;
+
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+
+        function displayRows(page) {
+            const start = (page - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+
+            allRows.forEach((row, index) => {
+                row.style.display = (index >= start && index < end) ? "" : "none";
+            });
+
+            prevBtn.disabled = (page === 1);
+            nextBtn.disabled = (page === totalPages);
+        }
+
+        prevBtn.addEventListener("click", function () {
+            if (currentPage > 1) {
+                currentPage--;
+                displayRows(currentPage);
+            }
+        });
+
+        nextBtn.addEventListener("click", function () {
+            if (currentPage < totalPages) {
+                currentPage++;
+                displayRows(currentPage);
+            }
+        });
+
+        // Show initial page
+        displayRows(currentPage);
+    });
+</script>
+{% endblock emp_dash %}
